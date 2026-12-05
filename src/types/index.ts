@@ -40,6 +40,29 @@ export interface Rate {
   icon_file?: number | null;
 }
 
+export interface RateTier {
+  tiempo_minimo: number;
+  tiempo_maximo: number;
+  precio_unitario: number;
+}
+
+export interface RateCode {
+  codigo_presup: number;
+  descripcion: string;
+  periodo: 'H' | 'D' | string;
+  tiempo_tolerancia: number;
+  iconfile: number | null;
+  tipo: 'vehiculo' | 'otro';
+  referencia: string;
+  vigencia: string;
+  tramos: RateTier[];
+}
+
+export interface RateExample {
+  minutos: number;
+  monto: number;
+}
+
 export interface Movement {
   pago_id: string;
   fecha_hora_entra: string;

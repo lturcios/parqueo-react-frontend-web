@@ -7,6 +7,7 @@ import Movements from './pages/Movements';
 import OtherIncome from './pages/OtherIncome';
 import Settings from './pages/Settings';
 import Users from './pages/Users';
+import Rates from './pages/Rates';
 import { useCurrentUser } from './lib/session';
 import './index.css';
 
@@ -79,6 +80,15 @@ function App() {
               <AdminRoute>
                 <DashboardLayout>
                   <Users />
+                </DashboardLayout>
+              </AdminRoute>
+            </ProtectedRoute>
+          } />
+          <Route path="/rates" element={
+            <ProtectedRoute>
+              <AdminRoute>
+                <DashboardLayout>
+                  <Rates />
                 </DashboardLayout>
               </AdminRoute>
             </ProtectedRoute>
