@@ -50,6 +50,7 @@ const messages: Array<[RegExp, string]> = [
   [/^rate not found$/, 'La tarifa ya no está vigente. Actualiza la lista.'],
   [/^this rate code is already current/, 'Ese código ya tiene una tarifa vigente en esta ubicación.'],
   [/^vehicles still inside use this rate$/, 'Hay vehículos adentro con esta tarifa; podrás desactivarla cuando salgan.'],
+  [/^someone else is changing this rate/, 'Otra persona está cambiando esta tarifa; intenta de nuevo.'],
   [/^the location does not belong/, 'La ubicación no pertenece a tu institución.'],
   [/^codigo_presup must be/, 'El código presupuestario debe ser un número positivo.'],
   [/^description is required$/, 'La descripción es obligatoria.'],
