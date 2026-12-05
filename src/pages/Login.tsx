@@ -4,6 +4,15 @@ import api from '../lib/api';
 import { Car, Lock, Mail, AlertCircle, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
+function loginErrorMessage(err: any): string {
+  const status = err.response?.status;
+  const message = err.response?.data?.error;
+  if (status === 401) return 'Correo o contraseña incorrectos.';
+  if (status === 403 && message === 'This account is disabled') return 'Esta cuenta está desactivada. Contacta al administrador.';
+  if (status === 403) return 'Esta cuenta no tiene acceso al panel web.';
+  return message || 'Error al iniciar sesión';
+}
+
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,7 +31,7 @@ export default function Login() {
       localStorage.setItem('user', JSON.stringify(data.user));
       navigate('/');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Error al iniciar sesión');
+      setError(loginErrorMessage(err));
     } finally {
       setIsLoading(false);
     }

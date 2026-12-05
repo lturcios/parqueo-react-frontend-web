@@ -10,10 +10,16 @@ import {
   Sun,
   Menu,
   X,
-  Receipt
+  Receipt,
+  Users as UsersIcon,
+  KeyRound,
+  CheckCircle2
 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { cn } from '../lib/utils';
+import { initials, roleLabels, useCurrentUser } from '../lib/session';
+import PasswordDialog from './PasswordDialog';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -24,11 +30,23 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const user = useCurrentUser();
+  const isAdmin = user?.rol === 'admin';
+  const [passwordOpen, setPasswordOpen] = React.useState(false);
+  const [passwordChanged, setPasswordChanged] = React.useState(false);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    queryClient.clear();
     navigate('/login');
+  };
+
+  const openPasswordDialog = () => {
+    setIsSidebarOpen(false);
+    setPasswordChanged(false);
+    setPasswordOpen(true);
   };
 
   const navigation = [
@@ -36,6 +54,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: 'Movimientos', href: '/movements', icon: History, show: true },
     { name: 'Otros Ingresos', href: '/other-income', icon: Receipt, show: true },
     { name: 'Configuración', href: '/settings', icon: SettingsIcon, show: true },
+    // Last, so the four-item mobile bar keeps its current entries.
+    { name: 'Usuarios', href: '/users', icon: UsersIcon, show: isAdmin },
   ].filter(item => item.show);
 
   return (
@@ -78,6 +98,13 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             {theme === 'light' ? 'Tema Oscuro' : 'Tema Claro'}
           </button>
           <button
+            onClick={openPasswordDialog}
+            className="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+          >
+            <KeyRound className="w-5 h-5" />
+            Cambiar contraseña
+          </button>
+          <button
             onClick={handleLogout}
             className="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
           >
@@ -106,16 +133,22 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
           <div className="flex items-center gap-4">
             <div className="hidden md:block text-right">
-              <p className="text-sm font-medium">Operador Central</p>
-              <p className="text-xs text-muted-foreground">Admin</p>
+              <p className="text-sm font-medium">{user?.nombre ?? ''}</p>
+              <p className="text-xs text-muted-foreground">{user?.rol ? roleLabels[user.rol] : ''}</p>
             </div>
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">
-              OC
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold" title={user?.email}>
+              {initials(user?.nombre ?? '')}
             </div>
           </div>
         </header>
 
         <div className="flex-1 p-4 md:p-8 overflow-auto">
+          {passwordChanged && (
+            <div role="status" className="mb-4 p-3 rounded-xl bg-green-500/10 text-green-600 text-sm flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4" /> Tu contraseña fue actualizada.</span>
+              <button onClick={() => setPasswordChanged(false)} aria-label="Cerrar aviso"><X className="w-4 h-4" /></button>
+            </div>
+          )}
           {children}
         </div>
 
@@ -186,14 +219,29 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             </nav>
 
             <button
+              onClick={openPasswordDialog}
+              className="mt-auto flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+            >
+              <KeyRound className="w-5 h-5" />
+              Cambiar contraseña
+            </button>
+            <button
               onClick={handleLogout}
-              className="mt-auto flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+              className="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
             >
               <LogOut className="w-5 h-5" />
               Cerrar Sesión
             </button>
           </div>
         </div>
+      )}
+
+      {passwordOpen && (
+        <PasswordDialog
+          mode="own"
+          onClose={() => setPasswordOpen(false)}
+          onDone={() => { setPasswordOpen(false); setPasswordChanged(true); }}
+        />
       )}
     </div>
   );
