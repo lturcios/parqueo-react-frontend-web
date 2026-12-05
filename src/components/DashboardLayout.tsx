@@ -12,6 +12,7 @@ import {
   X,
   Receipt,
   Users as UsersIcon,
+  Tags,
   KeyRound,
   CheckCircle2
 } from 'lucide-react';
@@ -56,6 +57,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: 'Configuración', href: '/settings', icon: SettingsIcon, show: true },
     // Last, so the four-item mobile bar keeps its current entries.
     { name: 'Usuarios', href: '/users', icon: UsersIcon, show: isAdmin },
+    { name: 'Tarifas', href: '/rates', icon: Tags, show: isAdmin },
   ].filter(item => item.show);
 
   return (

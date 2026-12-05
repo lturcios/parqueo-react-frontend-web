@@ -6,12 +6,13 @@ interface DialogProps {
   title: string;
   subtitle?: ReactNode;
   busy?: boolean;
+  wide?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
 /** Modal shell: overlay, Escape and outside click close it unless busy. */
-export default function Dialog({ titleId, title, subtitle, busy = false, onClose, children }: DialogProps) {
+export default function Dialog({ titleId, title, subtitle, busy = false, wide = false, onClose, children }: DialogProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !busy) onClose();
@@ -26,7 +27,7 @@ export default function Dialog({ titleId, title, subtitle, busy = false, onClose
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-card border border-border rounded-2xl shadow-xl p-6 space-y-5"
+        className={`w-full ${wide ? 'max-w-2xl' : 'max-w-md'} max-h-[90vh] overflow-y-auto bg-card border border-border rounded-2xl shadow-xl p-6 space-y-5`}
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
