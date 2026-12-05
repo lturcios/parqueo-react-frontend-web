@@ -7,7 +7,7 @@ import Movements from './pages/Movements';
 import OtherIncome from './pages/OtherIncome';
 import Settings from './pages/Settings';
 import Users from './pages/Users';
-import { getStoredUser } from './lib/session';
+import { useCurrentUser } from './lib/session';
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -28,8 +28,13 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 // Hides the page from non-admins; the API enforces the role on every request anyway.
+// Sessions started before roles existed have no stored role: wait for GET /me.
 const AdminRoute = ({ children }: { children: React.ReactNode }) => {
-  if (getStoredUser()?.rol !== 'admin') {
+  const user = useCurrentUser();
+  if (!user?.rol) {
+    return null;
+  }
+  if (user.rol !== 'admin') {
     return <Navigate to="/" replace />;
   }
   return <>{children}</>;
