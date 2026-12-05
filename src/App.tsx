@@ -6,6 +6,8 @@ import Login from './pages/Login';
 import Movements from './pages/Movements';
 import OtherIncome from './pages/OtherIncome';
 import Settings from './pages/Settings';
+import Users from './pages/Users';
+import { useCurrentUser } from './lib/session';
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -21,6 +23,19 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const token = localStorage.getItem('token');
   if (!token) {
     return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+};
+
+// Hides the page from non-admins; the API enforces the role on every request anyway.
+// Sessions started before roles existed have no stored role: wait for GET /me.
+const AdminRoute = ({ children }: { children: React.ReactNode }) => {
+  const user = useCurrentUser();
+  if (!user?.rol) {
+    return null;
+  }
+  if (user.rol !== 'admin') {
+    return <Navigate to="/" replace />;
   }
   return <>{children}</>;
 };
@@ -57,6 +72,15 @@ function App() {
               <DashboardLayout>
                 <Settings />
               </DashboardLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/users" element={
+            <ProtectedRoute>
+              <AdminRoute>
+                <DashboardLayout>
+                  <Users />
+                </DashboardLayout>
+              </AdminRoute>
             </ProtectedRoute>
           } />
           <Route path="*" element={<Navigate to="/" replace />} />

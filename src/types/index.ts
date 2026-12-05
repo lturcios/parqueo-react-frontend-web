@@ -1,8 +1,26 @@
+export type Role = 'admin' | 'supervisor' | 'operador';
+
 export interface User {
   email: string;
   nombre: string;
   institucion_id: number;
   ubicacion_id: number;
+  rol?: Role; // missing in sessions started before roles existed
+}
+
+export interface ManagedUser {
+  email: string;
+  nombre: string;
+  rol: Role;
+  activo: boolean;
+  ubicacion_id: number;
+  ubicacion: string;
+  last_time?: string | null;
+}
+
+export interface LocationOption {
+  id: number;
+  descripcion: string;
 }
 
 export interface Location {

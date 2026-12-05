@@ -20,7 +20,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // A 401 from /login is a wrong password, not an expired session.
+    if (error.response?.status === 401 && error.config?.url !== '/login') {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       alert('Tu sesión ha expirado. Por favor, inicia sesión de nuevo.');
