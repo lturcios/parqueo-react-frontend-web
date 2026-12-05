@@ -21,6 +21,16 @@ import {
 import { formatCurrency, cn, toLocalDateString } from '../lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams } from 'react-router-dom';
+import { membershipMovementFilters, membershipMovementLabels, type MembershipMovementFilter } from '../lib/memberships';
+
+function MembershipBadge({ movement }: { movement: Movement }) {
+  if (!movement.membresia) return null;
+  return (
+    <p className="mt-1 text-[9px] font-black uppercase tracking-wider text-violet-600 bg-violet-500/10 border border-violet-500/20 rounded-md px-1.5 py-0.5 inline-block">
+      {membershipMovementLabels[movement.membresia]}{movement.tarifa_descripcion ? ` · ${movement.tarifa_descripcion}` : ''}
+    </p>
+  );
+}
 
 export default function Movements() {
   const queryClient = useQueryClient();
@@ -35,6 +45,7 @@ export default function Movements() {
     fecha_inicio: searchParams.get('fecha_inicio') || toLocalDateString(),
     fecha_fin: searchParams.get('fecha_fin') || toLocalDateString(),
     estado: searchParams.get('estado') || 'todos',
+    membresia: (searchParams.get('membresia') || '') as MembershipMovementFilter,
     proyeccion: false
   });
 
@@ -49,8 +60,10 @@ export default function Movements() {
       const { proyeccion, ...rest } = filters;
       // Projection only applies to "todos"; "activos" always projects on the server.
       const projection = rest.estado === 'todos' && proyeccion ? { proyeccion: true } : {};
+      const { membresia, ...base } = rest;
+      const membership = membresia ? { membresia } : {};
       const { data } = await api.get('/movements', {
-        params: { ...rest, ...projection, page, pageSize, tipo: 'normal' }
+        params: { ...base, ...membership, ...projection, page, pageSize, tipo: 'normal' }
       });
       return data;
     }
@@ -99,7 +112,12 @@ export default function Movements() {
     setGeneratingReport(true);
     try {
       const { data: report } = await api.get<MovementsReport>('/reports/movements', {
-        params: { fecha_inicio: filters.fecha_inicio, fecha_fin: filters.fecha_fin, estado: filters.estado },
+        params: {
+          fecha_inicio: filters.fecha_inicio,
+          fecha_fin: filters.fecha_fin,
+          estado: filters.estado,
+          ...(filters.membresia ? { membresia: filters.membresia } : {}),
+        },
       });
       // Loaded on demand so jsPDF stays out of the main bundle.
       const { buildMovementsReport, reportFileName } = await import('../lib/movementsReport');
@@ -131,6 +149,11 @@ export default function Movements() {
            <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-primary opacity-70">Total Ingresos</p>
               <p className="text-xl md:text-2xl font-black text-primary">{formatCurrency(data?.total_ingresos ?? 0)}</p>
+              {data?.total_ingresos_parqueo !== undefined && data?.total_ingresos_membresias !== undefined && (
+                <p className="text-[10px] font-medium text-primary/80 mt-1">
+                  Parqueo {formatCurrency(data.total_ingresos_parqueo)} · Membresías {formatCurrency(data.total_ingresos_membresias)}
+                </p>
+              )}
            </div>
            <button
               type="button"
@@ -164,7 +187,7 @@ export default function Movements() {
 
       {/* Filtros Mobile-First */}
       <div className="bg-card border border-border rounded-2xl p-4 shadow-sm space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
           <div className="space-y-1.5">
             <label className="text-[10px] font-black uppercase text-muted-foreground ml-1 tracking-widest">Inicio</label>
             <div className="relative">
@@ -214,6 +237,17 @@ export default function Movements() {
                 Mostrar monto estimado de activos
               </label>
             )}
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="movements-membership" className="text-[10px] font-black uppercase text-muted-foreground ml-1 tracking-widest">Membresía</label>
+            <select
+              id="movements-membership"
+              className="w-full px-4 py-2 bg-background border border-border rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none"
+              value={filters.membresia}
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setFilters(prev => ({ ...prev, membresia: e.target.value as MembershipMovementFilter }))}
+            >
+              {membershipMovementFilters.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
+            </select>
           </div>
           <div className="flex items-end">
             <button 
@@ -274,6 +308,7 @@ export default function Movements() {
                           <div>
                             <p className="font-mono font-black text-base">{m.placa}</p>
                             <p className="text-[10px] text-muted-foreground uppercase font-medium">{m.pago_id}</p>
+                            <MembershipBadge movement={m} />
                           </div>
                         </div>
                       </td>
@@ -381,6 +416,7 @@ export default function Movements() {
                     <div>
                       <p className="font-black text-xl font-mono tracking-tighter leading-none">{m.placa}</p>
                       <p className="text-[10px] text-muted-foreground uppercase font-medium mt-1">ID: {m.pago_id}</p>
+                      <MembershipBadge movement={m} />
                     </div>
                   </div>
                   <div className="text-right">

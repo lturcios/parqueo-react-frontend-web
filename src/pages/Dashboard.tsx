@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import api from '../lib/api';
 import type { DashboardStats, AnalyticsData } from '../types/index';
-import { Car, DollarSign, TrendingUp, BarChart3, AlertCircle, RefreshCw } from 'lucide-react';
+import { Car, DollarSign, IdCard, TrendingUp, BarChart3, AlertCircle, RefreshCw } from 'lucide-react';
 import { formatCurrency, cn, toLocalDateString } from '../lib/utils';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -91,7 +91,21 @@ export default function Dashboard() {
       icon: DollarSign,
       color: 'text-green-500',
       bg: 'bg-green-500/10',
+      detail: stats?.ingresos_parqueo !== undefined && stats?.ingresos_membresias !== undefined
+        ? `Parqueo ${formatCurrency(stats.ingresos_parqueo)} · Membresías ${formatCurrency(stats.ingresos_membresias)}`
+        : undefined,
     },
+    ...(stats?.visitas_membresia !== undefined
+      ? [{
+          title: 'Visitas de Membresía',
+          value: stats.visitas_membresia,
+          icon: IdCard,
+          color: 'text-violet-500',
+          bg: 'bg-violet-500/10',
+          detail: 'Ingresos de hoy sin cobro',
+          onClick: () => navigate(`/movements?fecha_inicio=${today}&fecha_fin=${today}&estado=todos&membresia=visitas`),
+        }]
+      : []),
   ];
 
   const formatHour = (hour: number) => `${hour}:00`;
@@ -99,7 +113,7 @@ export default function Dashboard() {
   if (statsLoading || analyticsLoading) {
     return (
       <div className="space-y-8 animate-pulse">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
           {[1, 2, 3].map(i => (
             <div key={i} className="h-32 bg-card rounded-2xl border border-border" />
           ))}
@@ -146,7 +160,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
         {cards.map((card, index) => (
           <motion.div
             key={card.title}
@@ -163,6 +177,7 @@ export default function Dashboard() {
               <div>
                 <p className="text-xs font-black uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">{card.title}</p>
                 <p className="text-3xl font-black mt-1 tracking-tighter">{card.value}</p>
+                {card.detail && <p className="text-xs text-muted-foreground mt-1">{card.detail}</p>}
               </div>
               <div className={cn("p-4 rounded-2xl transition-transform group-hover:scale-110", card.bg)}>
                 <card.icon className={cn("w-6 h-6", card.color)} />

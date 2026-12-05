@@ -110,6 +110,13 @@ export function buildMovementsReport(report: MovementsReport): jsPDF {
     body: [
       ['Tickets utilizados', `${s.tickets_utilizados} (${s.tickets_entrada} entrada + ${s.tickets_salida} salida)`],
       ['Ingresos', formatCurrency(s.ingresos)],
+      ...(s.ingresos_parqueo !== undefined && s.ingresos_membresias !== undefined
+        ? [
+            ['  Parqueo', formatCurrency(s.ingresos_parqueo)],
+            ['  Membresías (ventas)', formatCurrency(s.ingresos_membresias)],
+            ['Visitas de membresía', String(s.visitas_membresia ?? 0)],
+          ]
+        : []),
       ['Tiempo promedio de estadía', s.cerrados > 0 ? formatMinutes(s.tiempo_promedio_minutos) : '—'],
       ['Ticket promedio', s.cerrados > 0 ? formatCurrency(s.ingresos / s.cerrados) : '—'],
     ],
