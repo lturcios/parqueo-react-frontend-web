@@ -8,6 +8,10 @@ import OtherIncome from './pages/OtherIncome';
 import Settings from './pages/Settings';
 import Users from './pages/Users';
 import Rates from './pages/Rates';
+import MembershipPlans from './pages/MembershipPlans';
+import Memberships from './pages/Memberships';
+import MembershipDetail from './pages/MembershipDetail';
+import { canViewMemberships } from './lib/memberships';
 import { useCurrentUser } from './lib/session';
 import './index.css';
 
@@ -36,6 +40,18 @@ const AdminRoute = ({ children }: { children: React.ReactNode }) => {
     return null;
   }
   if (user.rol !== 'admin') {
+    return <Navigate to="/" replace />;
+  }
+  return <>{children}</>;
+};
+
+// Memberships are read by admin and supervisor (the API also refuses operadors).
+const StaffRoute = ({ children }: { children: React.ReactNode }) => {
+  const user = useCurrentUser();
+  if (!user?.rol) {
+    return null;
+  }
+  if (!canViewMemberships(user.rol)) {
     return <Navigate to="/" replace />;
   }
   return <>{children}</>;
@@ -91,6 +107,33 @@ function App() {
                   <Rates />
                 </DashboardLayout>
               </AdminRoute>
+            </ProtectedRoute>
+          } />
+          <Route path="/memberships" element={
+            <ProtectedRoute>
+              <StaffRoute>
+                <DashboardLayout>
+                  <Memberships />
+                </DashboardLayout>
+              </StaffRoute>
+            </ProtectedRoute>
+          } />
+          <Route path="/memberships/:id" element={
+            <ProtectedRoute>
+              <StaffRoute>
+                <DashboardLayout>
+                  <MembershipDetail />
+                </DashboardLayout>
+              </StaffRoute>
+            </ProtectedRoute>
+          } />
+          <Route path="/membership-plans" element={
+            <ProtectedRoute>
+              <StaffRoute>
+                <DashboardLayout>
+                  <MembershipPlans />
+                </DashboardLayout>
+              </StaffRoute>
             </ProtectedRoute>
           } />
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -14,12 +14,15 @@ import {
   Users as UsersIcon,
   Tags,
   KeyRound,
-  CheckCircle2
+  CheckCircle2,
+  IdCard,
+  Ticket
 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { cn } from '../lib/utils';
 import { initials, roleLabels, useCurrentUser } from '../lib/session';
+import { canViewMemberships } from '../lib/memberships';
 import PasswordDialog from './PasswordDialog';
 
 interface DashboardLayoutProps {
@@ -34,6 +37,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const queryClient = useQueryClient();
   const user = useCurrentUser();
   const isAdmin = user?.rol === 'admin';
+  const canSeeMemberships = canViewMemberships(user?.rol);
   const [passwordOpen, setPasswordOpen] = React.useState(false);
   const [passwordChanged, setPasswordChanged] = React.useState(false);
 
@@ -58,6 +62,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     // Last, so the four-item mobile bar keeps its current entries.
     { name: 'Usuarios', href: '/users', icon: UsersIcon, show: isAdmin },
     { name: 'Tarifas', href: '/rates', icon: Tags, show: isAdmin },
+    { name: 'Membresías', href: '/memberships', icon: IdCard, show: canSeeMemberships },
+    { name: 'Planes', href: '/membership-plans', icon: Ticket, show: canSeeMemberships },
   ].filter(item => item.show);
 
   return (
